@@ -626,6 +626,20 @@ static int do_authenticate_image(struct cmd_tbl *cmdtp, int flag, int argc,
 	return rcode;
 }
 
+static int do_authenticate_fitimage(struct cmd_tbl *cmdtp, int flag, int argc,
+				 char *const argv[])
+{
+	ulong	addr, length;
+
+	if (argc < 2)
+		return CMD_RET_USAGE;
+
+	addr = simple_strtoul(argv[1], NULL, 16);
+	length = fit_get_size((void *)addr);
+
+	return authenticate_image(addr, length);
+}
+
 static int do_hab_failsafe(struct cmd_tbl *cmdtp, int flag, int argc,
 			   char *const argv[])
 {
@@ -679,6 +693,29 @@ error:
 	return ret;
 }
 
+static int do_authenticate_fitimage_or_failover(struct cmd_tbl *cmdtp, int flag, int argc,
+				 char *const argv[])
+{
+	int ret = CMD_RET_FAILURE;
+
+	if (argc != 2) {
+		ret = CMD_RET_USAGE;
+		goto error;
+	}
+
+	if (!imx_hab_is_enabled())
+		return do_authenticate_fitimage(cmdtp, flag, argc, argv);
+
+	if (do_authenticate_fitimage(NULL, flag, argc, argv) != CMD_RET_SUCCESS) {
+		fprintf(stderr, "authentication fail -> %s %s %s %s\n",
+			argv[0], argv[1], argv[2], argv[3]);
+		do_hab_failsafe(0, 0, 1, NULL);
+	};
+	ret = CMD_RET_SUCCESS;
+error:
+	return ret;
+}
+
 #ifdef CONFIG_MX7ULP
 U_BOOT_CMD(
 		hab_status, CONFIG_SYS_MAXARGS, 2, do_hab_status,
@@ -693,6 +730,20 @@ U_BOOT_CMD(
 		""
 	  );
 #endif
+
+U_BOOT_CMD(
+		hab_auth_fitimage_or_fail, 2, 0, do_authenticate_fitimage_or_failover,
+		"authenticate fitimage via HAB on failure drop to USB BootROM mode",
+		"addr \n"
+		"addr - image hex address"
+	  );
+
+U_BOOT_CMD(
+		hab_auth_fitimage, 2, 0, do_authenticate_fitimage,
+		"authenticate fitimage via HAB",
+		"addr \n"
+		"addr - image hex address"
+	  );
 
 U_BOOT_CMD(
 		hab_auth_img, 4, 0, do_authenticate_image,

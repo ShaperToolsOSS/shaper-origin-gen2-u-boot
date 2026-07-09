@@ -14,6 +14,9 @@
 #define ROM_VERSION_B0		IS_ENABLED(CONFIG_IMX8MQ) ? 0x83C : 0x800
 
 #define MCU_BOOTROM_BASE_ADDR	0x007E0000
+#define MCU_BOOTROM_BASE_SIZE	(512UL * 1024UL)
+#define MCU_DDR_ADDR        	0x4efe0000
+#define MCU_DDR_SIZE        	(3UL * 1024UL * 1024UL)
 
 #define SAI1_BASE_ADDR		0x30010000
 #define SAI6_BASE_ADDR		0x30030000
@@ -488,6 +491,10 @@ struct src {
 	u32 ddr2_rcr;
 };
 
+#define SRC_M4_REG_OFFSET 0x0000000CUL
+#define SRC_M4_ENABLE_MASK BIT(3)
+#define SRC_M4C_NON_SCLR_RST_MASK BIT(0)
+
 #define WDOG_WDT_MASK	BIT(3)
 #define WDOG_WDZST_MASK	BIT(0)
 struct wdog_regs {
@@ -676,6 +683,29 @@ struct pgc_reg {
 	u32 pgdr;
 };
 
+struct rdc_regs {
+	u32	vir;		/* Version information */
+	u32	reserved0[32];
+	u32	stat;		/* Status */
+	u32	intctrl;	/* Interrupt and Control */
+	u32	intstat;	/* Interrupt Status */
+	u32	reserved1[464];
+	u32	mda[27];		/* Master Domain Assignment */
+	u32	reserved2[404];
+	u32	pdap[118];		/* Peripheral Domain Access Permissions */
+	u32	reserved3[552];
+	struct {
+		u32 mrsa;		/* Memory Region Start Address */
+		u32 mrea;		/* Memory Region End Address */
+		u32 mrc;		/* Memory Region Control */
+		u32 mrvs;		/* Memory Region Violation Status */
+	} mem_region[52];
+};
+
+struct rdc_sema_regs {
+	u8	gate[64];	/* Gate */
+	u16	rstgt;		/* Reset Gate */
+};
 
 #include <stdbool.h>
 bool is_usb_boot(void);

@@ -38,6 +38,34 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+#ifdef CONFIG_IMX_BOOTAUX
+/*
+ * Table of mappings of physical mem regions in both
+ * Cortex-A53 and Cortex-M4 address spaces.
+ *
+ * For additional details check sections 2.1.2 and 2.1.3 in
+ * i.MX8MM Applications Processor Reference Manual
+ *
+ */
+const struct rproc_att hostmap[] = {
+	/* aux core , host core,  size */
+	{ 0x00000000, 0x007e0000, 0x00020000 }, /* TMCL Alias*/
+	{ 0x00180000, 0x00180000, 0x00008000 }, /* OCRAM_S */
+	{ 0x00900000, 0x00900000, 0x00020000 }, /* OCRAM_128K */
+	{ 0x00920000, 0x00920000, 0x00020000 }, /* OCRAM_128K */
+	{ 0x08000000, 0x08000000, 0x08000000 }, /* QSPI CODE Alias */
+	{ 0x10000000, 0x40000000, 0x0ffe0000 }, /* DDR Code Alias */
+	{ 0x1ffe0000, 0x007e0000, 0x00020000 }, /* TMCL */
+	{ 0x20000000, 0x00800000, 0x00020000 }, /* TMCU */
+	{ 0x20180000, 0x00180000, 0x00008000 }, /* OCRAM_S */
+	{ 0x20220000, 0x00900000, 0x00020000 }, /* OCRAM_128K System Alias*/
+	{ 0x20200000, 0x00920000, 0x00020000 }, /* OCRAM_128K System Alias */
+	{ 0x40000000, 0x40000000, 0x80000000 }, /* DDR System Alias */
+	{ 0xc0000000, 0x08000000, 0x10000000 }, /* QSPI System Alias */
+	{ /* sentinel */ }
+};
+#endif
+
 #if defined(CONFIG_IMX_HAB) || defined(CONFIG_AVB_ATX) || defined(CONFIG_IMX_TRUSTY_OS)
 struct imx_sec_config_fuse_t const imx_sec_config_fuse = {
 	.bank = 1,

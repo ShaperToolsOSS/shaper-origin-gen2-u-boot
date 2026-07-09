@@ -1,0 +1,24 @@
+U-Boot for the Shaper Board
+
+WARNING: These files are based on iMX8MM DDR4 EVK kit designed by NXP.
+
+Those files are created to serve as an example of U-boot board creation.
+
+Quick Start
+===========
+- Build U-Boot
+- Boot
+
+Build U-Boot
+============
+$ export CROSS_COMPILE=aarch64-poky-linux-
+$ make shaper_board_defconfig
+$ export ATF_LOAD_ADDR=0x920000
+$ make flash.bin
+
+Burn the flash.bin to MicroSD card offset 33KB
+$sudo dd if=flash.bin of=/dev/sd[x] bs=1024 seek=33
+
+Boot
+====
+Set Boot switch to SD boot

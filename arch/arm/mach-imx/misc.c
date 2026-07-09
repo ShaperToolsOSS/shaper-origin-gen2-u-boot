@@ -108,6 +108,10 @@ void board_lmb_reserve(struct lmb *lmb)
 		lmb_reserve(lmb, sp, bank_end - sp);
 		break;
 	}
+
+	/* Add the TCM memory to the lbm */
+	lmb_add(lmb, MCU_BOOTROM_BASE_ADDR, MCU_BOOTROM_BASE_SIZE);
+	lmb_add(lmb, MCU_DDR_ADDR, MCU_DDR_SIZE);
 }
 
 void configure_tzc380(void)

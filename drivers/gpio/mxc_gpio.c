@@ -9,6 +9,7 @@
  * Copyright (C) 2015-2016 Freescale Semiconductor, Inc.
  *
  */
+
 #include <common.h>
 #include <errno.h>
 #include <dm.h>
@@ -77,15 +78,18 @@ static unsigned long gpio_ports[] = {
 #endif
 };
 
-#ifdef CONFIG_IMX_RDC
+//#ifdef CONFIG_IMX_RDC
+#if 0
 static unsigned int gpio_rdc[] = {
 	RDC_PER_GPIO1,
 	RDC_PER_GPIO2,
 	RDC_PER_GPIO3,
 	RDC_PER_GPIO4,
 	RDC_PER_GPIO5,
+#ifndef CONFIG_ARCH_IMX8M
 	RDC_PER_GPIO6,
 	RDC_PER_GPIO7,
+#endif
 };
 
 #define RDC_CHECK(x) imx_rdc_check_permission(gpio_rdc[x], 0)
@@ -108,9 +112,11 @@ static int mxc_gpio_direction(unsigned int gpio,
 	if (port >= ARRAY_SIZE(gpio_ports))
 		return -1;
 
+	debug("mxc_gpio_direction: RDC checkport\n");
 	if (RDC_CHECK(port))
 		return -1;
 
+	debug("mxc_gpio_direction: RDC spinlock up\n");
 	RDC_SPINLOCK_UP(port);
 
 	gpio &= 0x1f;
@@ -129,6 +135,7 @@ static int mxc_gpio_direction(unsigned int gpio,
 	writel(l, &regs->gpio_dir);
 
 	RDC_SPINLOCK_DOWN(port);
+	debug("mxc_gpio_direction: RDC spinlock down\n");
 
 	return 0;
 }
@@ -142,9 +149,11 @@ int gpio_set_value(unsigned gpio, int value)
 	if (port >= ARRAY_SIZE(gpio_ports))
 		return -1;
 
+	debug("gpio_set_value: RDC checkport\n");
 	if (RDC_CHECK(port))
 		return -1;
 
+	debug("gpio_set_value: RDC spinlock up\n");
 	RDC_SPINLOCK_UP(port);
 
 	gpio &= 0x1f;
@@ -159,6 +168,7 @@ int gpio_set_value(unsigned gpio, int value)
 	writel(l, &regs->gpio_dr);
 
 	RDC_SPINLOCK_DOWN(port);
+	debug("gpio_set_value: RDC spinlock down\n");
 
 	return 0;
 }
@@ -172,9 +182,11 @@ int gpio_get_value(unsigned gpio)
 	if (port >= ARRAY_SIZE(gpio_ports))
 		return -1;
 
+	debug("gpio_get_value: RDC checkport\n");
 	if (RDC_CHECK(port))
 		return -1;
 
+	debug("gpio_get_value: RDC spinlock up\n");
 	RDC_SPINLOCK_UP(port);
 
 	gpio &= 0x1f;
@@ -184,6 +196,7 @@ int gpio_get_value(unsigned gpio)
 	val = (readl(&regs->gpio_dr) >> gpio) & 0x01;
 
 	RDC_SPINLOCK_DOWN(port);
+	debug("gpio_get_value: RDC spinlock down\n");
 
 	return val;
 }

@@ -29,14 +29,19 @@
 #include <dm/device_compat.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <linux/bitops.h>
+#include <dm/of.h>
 
 #define PCA953X_INPUT           0
 #define PCA953X_OUTPUT          1
 #define PCA953X_INVERT          2
 #define PCA953X_DIRECTION       3
+#define PCAL6416_PULL_ENABLE    0x23
+#define PCAL6416_PULL_SELECTION 0x24
 
 #define PCA_GPIO_MASK           0x00FF
 #define PCA_INT                 0x0100
+#define PCA_PULL                0x0200
+#define PCA_FEATURE_MASK        0x0F00
 #define PCA953X_TYPE            0x1000
 #define PCA957X_TYPE            0x2000
 #define PCA_TYPE_MASK           0xF000
@@ -175,7 +180,6 @@ static int pca953x_get_value(struct udevice *dev, uint offset)
 	u8 val = 0;
 
 	int off = offset % BANK_SZ;
-
 	ret = pca953x_read_single(dev, PCA953X_INPUT, &val, offset);
 	if (ret)
 		return ret;
@@ -282,8 +286,10 @@ static int pca953x_probe(struct udevice *dev)
 	u8 val[MAX_BANK];
 
 	addr = dev_read_addr(dev);
-	if (addr == 0)
+	if (addr == 0) {
+		dev_err(dev, "Missing pca953x addr\n");
 		return -ENODEV;
+	}
 
 	info->addr = addr;
 
@@ -333,6 +339,46 @@ static int pca953x_probe(struct udevice *dev)
 		return ret;
 	}
 
+	/* Should we set the pull ups?  */
+	int pull_enable_count = dev_count_phandle_with_args(dev, "pull-enable", 0, 0);
+	dev_dbg(dev, "checking for pull enable: %d\n", pull_enable_count);
+	if (pull_enable_count > 0) {
+		for (int i = 0; i < pull_enable_count; i++) {
+			u32 mask;
+			ret = dev_read_u32_index(dev, "pull-enable", i, &mask);
+			if (ret < 0) {
+				dev_err(dev, "unable to read pull enable %d\n", i);
+				return ret;
+			}
+			val[i] = mask & 0xff;
+		}
+		ret = pca953x_write_regs(dev, PCAL6416_PULL_ENABLE, val);
+		if (ret) {
+			dev_err(dev, "Error writing pull enable: %d\n", ret);
+			return ret;
+		}
+	}
+
+	/* Should we set the pull ups?  */
+	int pull_selection_count = dev_count_phandle_with_args(dev, "pull-selection", 0, 0);
+	dev_dbg(dev, "checking for pull selection: %d\n", pull_selection_count);
+	if (pull_selection_count > 0) {
+		for (int i = 0; i < pull_selection_count; i++) {
+			u32 mask;
+			ret = dev_read_u32_index(dev, "pull-selection", i, &mask);
+			if (ret < 0) {
+				dev_err(dev, "unable to read pull selection %d\n", i);
+				return ret;
+			}
+			val[i] = mask & 0xff;
+		}
+		ret = pca953x_write_regs(dev, PCAL6416_PULL_SELECTION, val);
+		if (ret) {
+			dev_err(dev, "Error writing pull selection: %d\n", ret);
+			return ret;
+		}
+	}
+
 	str = strdup(name);
 	if (!str)
 		return -ENOMEM;
@@ -377,6 +423,9 @@ static const struct udevice_id pca953x_ids[] = {
 	{ .compatible = "onsemi,pca9654", .data = OF_953X(8, PCA_INT), },
 
 	{ .compatible = "exar,xra1202", .data = OF_953X(8, 0), },
+
+	{ .compatible = "nxp,pcal6416", .data = OF_953X(16, PCA_INT | PCA_PULL) },
+
 	{ }
 };
 

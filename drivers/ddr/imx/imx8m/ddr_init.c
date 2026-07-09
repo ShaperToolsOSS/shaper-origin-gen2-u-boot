@@ -97,6 +97,7 @@ int ddr_init(struct dram_timing_info *dram_timing)
 	int ret;
 
 	printf("DDRINFO: start DRAM init\n");
+	printf("DDRINFO: DRAM rate %dMTS\n", dram_timing->fsp_table[0]);
 
 	/* Step1: Follow the power up procedure */
 	if (is_imx8mq()) {

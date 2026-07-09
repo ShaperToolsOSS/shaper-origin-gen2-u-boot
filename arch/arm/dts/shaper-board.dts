@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+ /*
+  * Copyright 2020 Future Electronics
+  */
+
+#include "imx8mm-shaper-som.dts"
+#include "imx8mm-shaper-som-u-boot.dtsi"
+
+/ {
+	model = "Shaper Board";
+	board-id-gpios = <&pcal6416_0 3 0>, <&pcal6416_0 2 0>, <&pcal6416_0 1 0>, <&pcal6416_0 0 0>, <&pcal6416_0 5 0>, <&pcal6416_0 4 0>, <&pcal6416_0 7 0>, <&pcal6416_0 6 0>, <&pcal6416_0 9 0>, <&pcal6416_0 8 0>, <&pcal6416_0 11 0>, <&pcal6416_0 10 0>;
+	mlb-id = <&pcal6416_0 3 0>, <&pcal6416_0 2 0>, <&pcal6416_0 1 0>, <&pcal6416_0 0 0>;
+	pwr-id = <&pcal6416_0 5 0>, <&pcal6416_0 4 0>;
+	display-id = <&pcal6416_0 7 0>, <&pcal6416_0 6 0>;
+	z-axis = <&pcal6416_0 9 0>, <&pcal6416_0 8 0>;
+	expansion-id = <&pcal6416_0 11 0>, <&pcal6416_0 10 0>;
+};
+
+// Add nodes and PINOUT for Shaper base board
+
+&i2c1 {
+	pcal6416_0: gpio@20 {
+		compatible = "nxp,pcal6416";
+		#gpio-cells = <2>;
+		reg = <0x20>;
+		gpio-controller;
+		pull-enable = <0xff 0xff>;
+		pull-selection = <0xff 0xff>;
+	};
+};

@@ -681,6 +681,15 @@ unsigned long elf_hash(const unsigned char *name);
 #define R_ARM_NONE		0	/* No reloc */
 #define R_ARM_RELATIVE		23	/* Adjust by program base */
 
+/* ARM-specific program header flags */
+#define PF_ARM_SB		0x10000000 /* Segment contains the location
+					      addressed by the static base. */
+#define PF_ARM_PI		0x20000000 /* Position-independent segment.  */
+#define PF_ARM_ABS		0x40000000 /* Absolute segment.  */
+
+/* Processor specific values for the Phdr p_type field.  */
+#define PT_ARM_EXIDX		(PT_LOPROC + 1)	/* ARM unwind segment.  */
+
 /* AArch64 relocs */
 #define R_AARCH64_NONE		0	/* No relocation */
 #define R_AARCH64_RELATIVE	1027	/* Adjust by program base */
