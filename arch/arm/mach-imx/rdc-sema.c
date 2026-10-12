@@ -2,12 +2,15 @@
 /*
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  */
+
 #include <common.h>
 #include <asm/io.h>
 #include <asm/arch/imx-regs.h>
 #include <asm/mach-imx/rdc-sema.h>
 #include <asm/arch/imx-rdc.h>
 #include <linux/errno.h>
+#define DEBUG 1
+
 
 /*
  * Check if the RDC Semaphore is required for this peripheral.
@@ -17,14 +20,19 @@ static inline int imx_rdc_check_sema_required(int per_id)
 	struct rdc_regs *imx_rdc = (struct rdc_regs *)RDC_BASE_ADDR;
 	u32 reg;
 
+	debug("imx_rdc_check_sema_required: ");
+
 	reg = readl(&imx_rdc->pdap[per_id]);
 	/*
 	 * No semaphore:
 	 * Intial value or this peripheral is assigned to only one domain
 	 */
-	if (!(reg & RDC_PDAP_SREQ_MASK))
+	if (!(reg & RDC_PDAP_SREQ_MASK)) {
+		debug("not required\n");
 		return -ENOENT;
+	}
 
+	debug("required\n");
 	return 0;
 }
 
@@ -36,10 +44,14 @@ int imx_rdc_check_permission(int per_id, int dom_id)
 	struct rdc_regs *imx_rdc = (struct rdc_regs *)RDC_BASE_ADDR;
 	u32 reg;
 
+	debug("imx_rdc_check_permission: ");
 	reg = readl(&imx_rdc->pdap[per_id]);
-	if (!(reg & RDC_PDAP_DRW_MASK(dom_id)))
+	if (!(reg & RDC_PDAP_DRW_MASK(dom_id))) {
 		return -EACCES;  /*No access*/
+		debug("no access\n");
+	}
 
+	debug("permitted\n");
 	return 0;
 }
 
@@ -57,10 +69,11 @@ int imx_rdc_sema_lock(int per_id)
 		return ret;
 
 	if (per_id < SEMA_GATES_NUM)
-		imx_rdc_sema  = (struct rdc_sema_regs *)SEMAPHORE1_BASE_ADDR;
+		imx_rdc_sema  = (struct rdc_sema_regs *)SEMA1_BASE_ADDR;
 	else
-		imx_rdc_sema  = (struct rdc_sema_regs *)SEMAPHORE2_BASE_ADDR;
+		imx_rdc_sema  = (struct rdc_sema_regs *)SEMA2_BASE_ADDR;
 
+	debug("imx_rdc_sema_lock: trying\n");
 	do {
 		writeb(RDC_SEMA_PROC_ID,
 		       &imx_rdc_sema->gate[per_id % SEMA_GATES_NUM]);
@@ -68,7 +81,7 @@ int imx_rdc_sema_lock(int per_id)
 		if ((reg & RDC_SEMA_GATE_GTFSM_MASK) == RDC_SEMA_PROC_ID)
 			break;  /* Get the Semaphore*/
 	} while (1);
-
+	debug("imx_rdc_sema_lock: locked\n");
 	return 0;
 }
 
@@ -87,15 +100,16 @@ int imx_rdc_sema_unlock(int per_id)
 		return ret;
 
 	if (per_id < SEMA_GATES_NUM)
-		imx_rdc_sema  = (struct rdc_sema_regs *)SEMAPHORE1_BASE_ADDR;
+		imx_rdc_sema  = (struct rdc_sema_regs *)SEMA1_BASE_ADDR;
 	else
-		imx_rdc_sema  = (struct rdc_sema_regs *)SEMAPHORE2_BASE_ADDR;
+		imx_rdc_sema  = (struct rdc_sema_regs *)SEMA2_BASE_ADDR;
 
 	reg = readb(&imx_rdc_sema->gate[per_id % SEMA_GATES_NUM]);
 	if ((reg & RDC_SEMA_GATE_GTFSM_MASK) != RDC_SEMA_PROC_ID)
 		return -EACCES;	/*Not the semaphore owner */
 
 	writeb(0x0, &imx_rdc_sema->gate[per_id % SEMA_GATES_NUM]);
+	debug("imx_rdc_sema_unlock: unlocked\n");
 
 	return 0;
 }

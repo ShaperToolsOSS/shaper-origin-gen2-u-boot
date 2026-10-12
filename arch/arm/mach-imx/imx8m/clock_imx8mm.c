@@ -51,6 +51,7 @@ static struct imx_int_pll_rate_table imx8mm_fracpll_tbl[] = {
 	PLL_1443X_RATE(1000000000U, 250, 3, 1, 0),
 	PLL_1443X_RATE(800000000U, 200, 3, 1, 0),
 	PLL_1443X_RATE(750000000U, 250, 2, 2, 0),
+	PLL_1443X_RATE(666000000U, 333, 3, 2, 0), /* add support for 1333MHz DDR4 */
 	PLL_1443X_RATE(650000000U, 325, 3, 2, 0),
 	PLL_1443X_RATE(600000000U, 300, 3, 2, 0),
 	PLL_1443X_RATE(594000000U, 99, 1, 2, 0),
@@ -553,6 +554,12 @@ int clock_init(void)
 	clock_enable(CCGR_TEMP_SENSOR, 1);
 
 	clock_enable(CCGR_SEC_DEBUG, 1);
+
+	if (IS_ENABLED(CONFIG_IMX_RDC)) {
+		clock_enable(CCGR_RDC, 1);
+		clock_enable(CCGR_SEMA1, 1);
+		clock_enable(CCGR_SEMA2, 1);
+	}
 
 	enable_display_clk(1);
 	return 0;

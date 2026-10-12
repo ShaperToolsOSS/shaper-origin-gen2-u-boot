@@ -23,13 +23,16 @@
 #if defined(CONFIG_BZIP2)
 #include <bzlib.h>
 #endif
+#if defined(CONFIG_ZSTD)
+#include <linux/zstd.h>
+#endif
 #include <asm/byteorder.h>
 #include <asm/cache.h>
 #include <asm/io.h>
 
 #ifndef CONFIG_SYS_XIMG_LEN
-/* use 8MByte as default max gunzip size */
-#define CONFIG_SYS_XIMG_LEN	0x800000
+/* use 20MByte as default max gunzip size */
+#define CONFIG_SYS_XIMG_LEN	0x1400000
 #endif
 
 static int
@@ -246,6 +249,58 @@ do_imgextract(struct cmd_tbl *cmdtp, int flag, int argc, char *const argv[])
 			}
 			break;
 #endif /* CONFIG_BZIP2 */
+#if CONFIG_IS_ENABLED(ZSTD)
+		case IH_COMP_ZSTD: {
+			int ret = 0;
+
+        	        size_t size = unc_len;
+        	        ZSTD_DStream *dstream;
+        	        ZSTD_inBuffer in_buf;
+        	        ZSTD_outBuffer out_buf;
+        	        void *workspace;
+        	        size_t wsize;
+
+        	        wsize = ZSTD_DStreamWorkspaceBound(len);
+        	        workspace = malloc(wsize);
+        	        if (!workspace) {
+        	                debug("%s: cannot allocate workspace of size %zu\n", __func__,
+        	                      wsize);
+        	                return -1;
+        	        }
+
+        	        dstream = ZSTD_initDStream(len, workspace, wsize);
+        	        if (!dstream) {
+        	                printf("%s: ZSTD_initDStream failed\n", __func__);
+        	                return ZSTD_getErrorCode(ret);
+        	        }
+
+        	        in_buf.src = data;
+        	        in_buf.pos = 0;
+        	        in_buf.size = len;
+
+        	        out_buf.dst = dest;
+        	        out_buf.pos = 0;
+        	        out_buf.size = size;
+
+        	        while (1) {
+        	                size_t ret;
+
+        	                ret = ZSTD_decompressStream(dstream, &out_buf, &in_buf);
+        	                if (ZSTD_isError(ret)) {
+        	                        printf("%s: ZSTD_decompressStream error %d\n", __func__,
+        	                               ZSTD_getErrorCode(ret));
+        	                        return ZSTD_getErrorCode(ret);
+        	                }
+
+        	                if (in_buf.pos >= len || !ret)
+        	                        break;
+        	        }
+
+        	        len = out_buf.pos;
+
+        	        break;
+        	}
+#endif /* CONFIG_ZSTD */
 		default:
 			printf("Unimplemented compression type %d\n", comp);
 			return 1;

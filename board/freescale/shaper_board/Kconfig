@@ -1,0 +1,60 @@
+if TARGET_SHAPER_BOARD
+
+config SYS_BOARD
+	default "shaper_board"
+
+config SYS_VENDOR
+	default "freescale"
+
+config SYS_CONFIG_NAME
+	default "shaper_board"
+
+source "board/freescale/common/Kconfig"
+
+endif
+
+
+if TARGET_SHAPER_BOARD_K4A8G165WC_BCTD
+
+config SYS_BOARD
+	default "shaper_board"
+
+config SYS_VENDOR
+	default "freescale"
+
+config SYS_CONFIG_NAME
+	default "shaper_board"
+
+source "board/freescale/common/Kconfig"
+
+endif
+
+if TARGET_SHAPER_BOARD_AS4C512M16D4_75BCN
+
+config SYS_BOARD
+	default "shaper_board"
+
+config SYS_VENDOR
+	default "freescale"
+
+config SYS_CONFIG_NAME
+	default "shaper_board"
+
+source "board/freescale/common/Kconfig"
+
+endif
+
+if TARGET_SHAPER_BOARD_D5116AN9CXGRK_U
+
+config SYS_BOARD
+	default "shaper_board"
+
+config SYS_VENDOR
+	default "freescale"
+
+config SYS_CONFIG_NAME
+	default "shaper_board"
+
+source "board/freescale/common/Kconfig"
+
+endif

@@ -201,6 +201,35 @@ config TARGET_PHYCORE_IMX8MP
 	select IMX8MP
         select SUPPORT_SPL
 	select IMX8M_LPDDR4
+
+config TARGET_SHAPER_BOARD
+	bool "Support ShaperTools iMX8MM with all memories"
+	select IMX8MM
+	select SUPPORT_SPL
+	select IMX8M_DDR4
+	select FSL_CAAM
+	select FSL_BLOB
+	select MISC
+	select SPL_CRYPTO_SUPPORT if SPL
+
+config TARGET_SHAPER_BOARD_K4A8G165WC_BCTD
+	bool "Support ShaperTools iMX8MM board with K4A8G165WC-BCTD"
+	select IMX8MM
+	select SUPPORT_SPL
+	select IMX8M_DDR4
+
+config TARGET_SHAPER_BOARD_AS4C512M16D4_75BCN
+	bool "Support ShaperTools iMX8MM board with AS4C512M16D4-75BCN"
+	select IMX8MM
+	select SUPPORT_SPL
+	select IMX8M_DDR4
+	
+config TARGET_SHAPER_BOARD_D5116AN9CXGRK_U
+	bool "Support ShaperTools iMX8MM board with D5116AN9CXGRK-U"
+	select IMX8MM
+	select SUPPORT_SPL
+	select IMX8M_DDR4
+
 endchoice
 
 source "board/freescale/imx8mq_evk/Kconfig"
@@ -217,5 +246,6 @@ source "board/beacon/imx8mm/Kconfig"
 source "board/beacon/imx8mn/Kconfig"
 source "board/phytec/phycore_imx8mm/Kconfig"
 source "board/phytec/phycore_imx8mp/Kconfig"
+source "board/freescale/shaper_board/Kconfig"
 
 endif
